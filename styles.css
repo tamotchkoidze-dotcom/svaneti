@@ -431,3 +431,8 @@ body:not(:has(.hero, .experiences-panel)) .site-header .nav-book {
 .site-header .nav-book span {
   color: #ff4b42 !important;
 }
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-size: 28px;
+  line-height: 1;
+}
