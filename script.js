@@ -1,17 +1,44 @@
 const menuButton = document.querySelector(".menu-toggle");
 const page = document.body;
 
-menuButton.addEventListener("click", function () {
-  const isOpen = page.classList.toggle("menu-open");
-  menuButton.setAttribute("aria-expanded", isOpen);
-  menuButton.setAttribute("aria-label", isOpen ? "მენიუს დახურვა" : "მენიუს გახსნა");
-});
+// Provide adjacent-page arrows across the whole site, including on mobile.
+const sitePages = ["index.html", "rooms.html", "artists.html", "experiences.html", "booking.html"];
+const currentPage = window.location.pathname.split("/").pop() || "index.html";
+const currentPageIndex = sitePages.indexOf(currentPage);
+
+if (currentPageIndex !== -1) {
+  [
+    { direction: "prev", target: sitePages[currentPageIndex - 1], label: "წინა გვერდი", symbol: "←" },
+    { direction: "next", target: sitePages[currentPageIndex + 1], label: "შემდეგი გვერდი", symbol: "→" }
+  ].forEach(function (navigation) {
+    if (!navigation.target || document.querySelector(".edge-" + navigation.direction + "[href]")) return;
+
+    const link = document.createElement("a");
+    link.className = "edge-hint edge-" + navigation.direction;
+    link.href = navigation.target;
+    link.setAttribute("aria-label", navigation.label);
+    link.textContent = navigation.symbol;
+    link.style.width = "44px";
+    link.style.height = "48px";
+    document.body.appendChild(link);
+  });
+}
+
+if (menuButton) {
+  menuButton.addEventListener("click", function () {
+    const isOpen = page.classList.toggle("menu-open");
+    menuButton.setAttribute("aria-expanded", isOpen);
+    menuButton.setAttribute("aria-label", isOpen ? "მენიუს დახურვა" : "მენიუს გახსნა");
+  });
+}
 
 document.querySelectorAll(".site-nav a").forEach(function (link) {
   link.addEventListener("click", function () {
     page.classList.remove("menu-open");
-    menuButton.setAttribute("aria-expanded", "false");
-    menuButton.setAttribute("aria-label", "მენიუს გახსნა");
+    if (menuButton) {
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "მენიუს გახსნა");
+    }
   });
 });
 
@@ -55,7 +82,7 @@ document.addEventListener("touchend", function (event) {
 document.addEventListener("keydown", function (event) {
   if (event.key === "Escape") {
     page.classList.remove("menu-open");
-    menuButton.setAttribute("aria-expanded", "false");
+    if (menuButton) menuButton.setAttribute("aria-expanded", "false");
   }
 
   if (event.target.matches("input, select, textarea") || document.querySelector("dialog[open]")) {
